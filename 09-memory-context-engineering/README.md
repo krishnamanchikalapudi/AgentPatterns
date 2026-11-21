@@ -34,10 +34,10 @@ AI models suffer from two opposite memory problems: either they have **amnesia**
 ```mermaid
 flowchart TB
     Turn(["New User Interaction"]) --> Curate["Context Engineer: Assemble Active Window"]
-    subgraph MemoryLayers ["Enterprise Memory Store"]
-        Working["Working Memory (Compacted Session State)"]
-        Episodic["Episodic & Semantic Memory (User Facts & Preferences)"]
-        Temporal["Temporal Graph (Fact Validity & Timeline)"]
+    subgraph MemoryLayers ["Enterprise Tiered Memory Store"]
+        Working["Working Memory (Short-Term Buffer & Compaction)"]
+        Episodic["Episodic & Semantic Memory (User Facts & Vector Embeddings)"]
+        Temporal["Temporal Knowledge Graph (Zep / Graphiti Fact Validity & Timeline)"]
     end
     MemoryLayers --> Curate
     Curate --> Agent["Agent Execution"]

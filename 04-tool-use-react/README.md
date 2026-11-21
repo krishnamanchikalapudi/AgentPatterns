@@ -16,7 +16,7 @@ Out of the box, AI models are frozen in time and disconnected from your business
 ### Return on Investment (ROI)
 - **Eliminates Data Hallucinations:** Grounding every answer in live system-of-record API calls (ERP, CRM, SQL, MCP servers) brings factual accuracy on operational data close to **100%**.
 - **From Chatbots to Action-Takers:** Instead of telling a customer *how* to change their flight or process a return, the agent actually executes the API call (within authorized permissions), turning deflection into true self-service resolution.
-- **Standardized Connectivity (MCP):** Using standardized tool protocols like the **Model Context Protocol (MCP)** lets you build a tool connector once and reuse it across multiple agents.
+- **Standardized Connectivity & Security (MCP + OAuth 2.0):** Using standardized protocols like the **Model Context Protocol (MCP)** with delegated OAuth 2.0 access (RFC 9207 / RFC 8693) lets you connect once, enforce identity propagation, and keep credentials out of the prompt.
 
 ---
 

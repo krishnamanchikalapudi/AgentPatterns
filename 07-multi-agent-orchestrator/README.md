@@ -34,11 +34,12 @@ When a single AI agent is given 40+ tools and instructions spanning five differe
 ```mermaid
 flowchart TB
     User(["Complex Cross-Domain Request"]) --> Sup["Supervisor / Triage Agent"]
-    Sup -- "Typed Contract (Task 1)" --> SpecA["Specialist A: Data & Inventory Agent"]
-    Sup -- "Typed Contract (Task 2)" --> SpecB["Specialist B: Finance & Policy Agent"]
+    Sup -- "Typed Contract / MCP Tools" --> SpecA["Specialist A: Data & Inventory Agent"]
+    Sup -- "A2A Protocol (OAuth 2.0 / Signed Agent Card)" --> PartnerAgent["External Partner / Supplier Agent"]
+    Sup -- "Scoped Handoff (Pruned Context)" --> SpecB["Specialist B: Fulfillment & Comms Agent"]
     SpecA -- "Validated Result" --> Sup
-    SpecB -- "Scoped Handoff (Pruned Context)" --> SpecC["Specialist C: Fulfillment & Comms Agent"]
-    SpecC -- "Verified Outcome" --> Sup
+    PartnerAgent -- "A2A Response" --> Sup
+    SpecB -- "Verified Outcome" --> Sup
     Sup --> Out(["Final Coordinated Resolution"])
 ```
 

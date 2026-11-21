@@ -93,6 +93,414 @@ Before promoting any agent pattern to production—or upgrading from a simpler p
 ---
 
 
+---
+
+## Comprehensive Architecture Foundations & System Taxonomy
+
+Beyond high-level analogies, production agentic AI systems require rigorous architectural foundations across orchestration topologies, memory hierarchies, protocol boundaries, lifecycle governance, and security models.
+
+```mermaid
+flowchart TB
+    subgraph ClientAndInterface ["1. Interface & Experience Layer"]
+        User(["Enterprise User / API Consumer"])
+        ClientApp["Client Application (Web / Mobile / Slack / Voice)"]
+        UIProto["Front-End Agent UI (AG-UI / A2UI / MCP Apps)"]
+    end
+
+    subgraph SecurityBoundary ["2. Zero-Trust Security & Identity Gate"]
+        OAuthAS["OAuth 2.0 Authorization Server / IdP (OIDC)"]
+        TokenExchange["Token Exchange (RFC 8693) / Scoped Delegation"]
+        InputGuardrails["Input Guardrails (Injection Scan, PII Scrubbing)"]
+    end
+
+    subgraph OrchestrationAndLifecycle ["3. Orchestration & Control Plane (AIDLC)"]
+        Orchestrator["Agent Orchestrator (Supervisor / State Graph / Router)"]
+        AIDLCGov["AIDLC Lifecycle & Quality Gates (Discover -> Verify -> Operate)"]
+        HandoffEngine["Scoped Handoff & Swarm Coordinator"]
+    end
+
+    subgraph AgentAndSubAgentRuntime ["4. Agent & Sub-Agent Execution Boundary"]
+        PrimaryAgent["Primary Domain Agent"]
+        SubAgentPool["Sandboxed Sub-Agents (Specialized Workers)"]
+        SkillLib["Agent Skills Catalog (SKILL.md / Progressive Disclosure)"]
+    end
+
+    subgraph MemoryHierarchy ["5. Tiered Memory Subsystem"]
+        ShortTermMem["Short-Term Working Memory (Context Window Buffer)"]
+        LongTermMem["Long-Term Persistent Memory (Store)"]
+        VecDB["Vector Store & Dense Embeddings (Similarity Search)"]
+        GraphMem["Temporal Knowledge Graph (Zep / Graphiti / Triples)"]
+    end
+
+    subgraph ProtocolInteroperability ["6. Protocol & Tool Interoperability Layer"]
+        A2ABoundary["A2A Protocol (Agent-to-Agent / Cross-Organization / Signed Agent Cards)"]
+        MCPHost["MCP Client Host (Agent-to-Tool / Dynamic Discovery)"]
+        RemoteMCPServers["Remote / Local MCP Tool Servers (APIs / DBs / Terminals)"]
+        PartnerAgents["Partner & Supplier External Agents (A2A JSON-RPC)"]
+    end
+
+    subgraph ObservabilityAndFinOps ["7. Observability, Evaluation & FinOps"]
+        OpenTelemetry["OpenTelemetry Distributed Tracing (Span / Trace IDs)"]
+        AgentEvals["Agent Evals & LLM-as-a-Judge (Trajectory / Outcome Evals)"]
+        FinOpsEngine["FinOps Governor (Cost/Task, Token Budgets, Cache Deflection)"]
+    end
+
+    %% Connections
+    User --> ClientApp
+    ClientApp --> UIProto
+    UIProto --> InputGuardrails
+    InputGuardrails --> OAuthAS
+    OAuthAS --> TokenExchange
+    TokenExchange --> Orchestrator
+    Orchestrator --> AIDLCGov
+    Orchestrator --> PrimaryAgent
+    PrimaryAgent --> SubAgentPool
+    PrimaryAgent --> SkillLib
+
+    PrimaryAgent --> ShortTermMem
+    ShortTermMem --> LongTermMem
+    LongTermMem --> VecDB
+    LongTermMem --> GraphMem
+
+    PrimaryAgent --> A2ABoundary
+    PrimaryAgent --> MCPHost
+    MCPHost --> RemoteMCPServers
+    A2ABoundary --> PartnerAgents
+
+    Orchestrator -.-> OpenTelemetry
+    PrimaryAgent -.-> OpenTelemetry
+    OpenTelemetry --> AgentEvals
+    OpenTelemetry --> FinOpsEngine
+```
+
+---
+
+## 1. Deterministic vs. Probabilistic AI: The Architectural Spectrum
+
+A foundational architectural failure in enterprise AI is treating every problem as a prompt engineering challenge. Production systems must balance **deterministic guarantees** with **probabilistic flexibility**.
+
+| Dimension | Deterministic Execution | Probabilistic AI (LLMs / Agents) | Hybrid Enterprise Pattern (Optimal) |
+|---|---|---|---|
+| **Underlying Mechanism** | Code, state machines, rule engines, SQL, AST parsers | Transformer neural networks, temperature sampling, next-token prediction | Deterministic orchestration wrapping probabilistic cognitive nodes |
+| **Input / Output Mapping** | $f(x) 	o y$ (Identical inputs produce identical outputs with 100% mathematical certainty) | $P(y \mid x)$ (Stochastic distribution; temperature $\ge 0$ can yield variation) | Schema-enforced structured outputs (`response_schema`, Pydantic validation) |
+| **Error Modes** | Syntax errors, unhandled exceptions, logical bugs (fail fast and loud) | Hallucinations, instruction drift, sycophancy, silent semantic degradation | Gated quality checks, deterministic verifiers, and compiler feedback |
+| **Execution Cost** | Negligible ($\sim \$0.000001$ per rule / CPU cycle) | Moderate to high ($\$0.15$ to $\$15.00$ per million tokens, plus inference compute) | Tiered complexity routing: code first, small models second, frontier models last |
+| **Best Suited For** | Arithmetic, payment execution, database writes, auth, syntax checks | Unstructured text parsing, intent classification, multi-lingual synthesis, open reasoning | CodeAct: LLM writes and inspects code; runtime executes in a deterministic sandbox |
+
+> **Architectural Principle:** Never allow a probabilistic LLM to perform arithmetic, enforce RBAC permissions, or directly commit unvalidated financial transactions. Use deterministic code rails to guard, validate, and execute state-changing actions.
+
+---
+
+## 2. Agent Workflows vs. Agent Pipelines vs. Autonomous Loops
+
+The industry uses "agent" loosely. Enterprise architects must distinguish between **three distinct operational tiers**:
+
+```mermaid
+flowchart LR
+    subgraph Pipeline ["A. Deterministic Pipeline"]
+        direction LR
+        P1["Prompt 1: Extract"] --> P2["Code Gate: Validate"] --> P3["Prompt 2: Enrich"] --> P4["Final Output"]
+    end
+
+    subgraph Workflow ["B. Stateful Dynamic Workflow"]
+        direction LR
+        W1["Router"] --> W2{"Classify"}
+        W2 -- "Intent A" --> WA["Agent Subtree"]
+        W2 -- "Intent B" --> WB["Deterministic API"]
+        WA --> WSynth["Aggregator / State Join"]
+        WB --> WSynth
+    end
+
+    subgraph AutonomousLoop ["C. Autonomous Agent Loop"]
+        direction TB
+        L1["Goal & Context"] --> L2["Reason & Plan (LLM)"]
+        L2 --> L3["Action Selection (Tool Call)"]
+        L3 --> L4["Execution & Observation (Env)"]
+        L4 --> L5{"Goal Met or Budget Hit?"}
+        L5 -- "No" --> L2
+        L5 -- "Yes" --> L6["Verified Deliverable"]
+    end
+```
+
+1. **Agent Pipelines (Prompt Chaining):** Fixed, immutable sequence where Step $N$ feeds Step $N+1$. Transitions are hardcoded. Ideal for document ingestion, contract extraction, and batch transformations.
+2. **Agent Workflows (Dynamic DAGs / State Graphs):** Directed Acyclic Graphs or state machines where control flow can branch based on intermediate evaluation criteria, but valid states and transitions are pre-declared in code (e.g., LangGraph, AWS Step Functions, Temporal).
+3. **Autonomous Agent Loops (ReAct / Plan-and-Execute):** Open-ended runtime loops where the model inspects its current state, dynamically selects tools, observes external output, and iterates toward a goal. Requires strict loop breakers, token budgets, and checkpoint recovery.
+
+---
+
+## 3. Multi-Agent Systems, Sub-Agents & Orchestration Topologies
+
+When single-agent prompts grow unwieldy (>15 tools, conflicting domain personas, or mixed security boundaries), architects partition cognition across **specialized agent topologies**:
+
+```mermaid
+flowchart TD
+    subgraph Topo1 ["1. Supervisor-Worker (Hub & Spoke)"]
+        Sup["Supervisor Agent"] --> W1["Specialist Worker A"]
+        Sup --> W2["Specialist Worker B"]
+        Sup --> W3["Specialist Worker C"]
+        W1 -. "Typed Output" .-> Sup
+        W2 -. "Typed Output" .-> Sup
+        W3 -. "Typed Output" .-> Sup
+    end
+
+    subgraph Topo2 ["2. Hierarchical Sub-Agents (Deep Nesting)"]
+        Parent["Parent Orchestrator"] --> Sub1["Lead Engineering Agent"]
+        Parent --> Sub2["Lead Quality Agent"]
+        Sub1 --> Worker11["Frontend Sub-Agent"]
+        Sub1 --> Worker12["Backend Sub-Agent"]
+    end
+
+    subgraph Topo3 ["3. Scoped Handoffs (Decentralized Transfer)"]
+        TriageAgent["Triage Agent"] -- "Pruned Context Handoff" --> BillingAgent["Billing Specialist"]
+        BillingAgent -- "Escalation Handoff" --> FraudAgent["Fraud Specialist"]
+    end
+
+    subgraph Topo4 ["4. Collaborative Blackboard"]
+        BB[("Shared Structured Blackboard / Event Log")]
+        Ag1["Diagnostic Agent"] <--> BB
+        Ag2["Remediation Agent"] <--> BB
+        Ag3["Comms SRE Agent"] <--> BB
+    end
+```
+
+### Architectural Comparison of Multi-Agent Patterns
+
+| Pattern | Topology | Context Sharing | Communication Contract | Enterprise Failure Mode to Prevent |
+|---|---|---|---|---|
+| **Supervisor Orchestrator** | Central Hub & Spokes | Star (All context flows through Supervisor) | Typed JSON schemas (Pydantic / JSON-Schema) | **Supervisor Bottleneck:** Coordinator context overflows or becomes an expensive middleman pass-through. |
+| **Hierarchical Sub-Agents** | Tree / Nested DAG | Scoped downward; aggregated upward | Task ledgers and progress checkpoints | **Cascading Hallucination:** Error at depth 3 compounds into total task derailment at root. |
+| **Scoped Handoffs (Swarm)** | Point-to-Point Control Transfer | Pruned state packet passed forward; caller exits | Schema-validated handoff payload | **Ping-Pong Loops:** Two agents bouncing tickets back and forth without reaching a terminal state. |
+| **Adversarial Debate & Judge** | Multi-Proposer + Evaluator | Independent parallel contexts | Structured argument briefs | **Groupthink & Confirmation Bias:** Proposers agree prematurely without exploring counter-evidence. |
+| **Collaborative Blackboard** | Shared State Store / Bus | Pub/Sub state log (Redis, Postgres, Kafka) | State diff events and conflict resolution rules | **Race Conditions & Non-Determinism:** Multiple agents editing the same state keys simultaneously. |
+
+---
+
+## 4. MCP vs. A2A: Protocols for Tools vs. Protocols for Agents
+
+A frequent point of enterprise confusion is choosing between **Model Context Protocol (MCP)** and **Agent-to-Agent Protocol (A2A)**. They are complementary layers in the agent protocol stack, not competitors.
+
+```mermaid
+flowchart LR
+    subgraph EnterpriseAgent ["Enterprise Host Agent"]
+        AgentCore["Agent Reasoning Core (LLM)"]
+    end
+
+    subgraph MCPConnectivity ["MCP: Agent-to-Tool / Data Boundary"]
+        AgentCore -- "JSON-RPC (stdio / SSE / HTTP)" --> MCPClient["MCP Host Client"]
+        MCPClient --> Server1["Database MCP Server"]
+        MCPClient --> Server2["Filesystem MCP Server"]
+        MCPClient --> Server3["ERP API MCP Server"]
+    end
+
+    subgraph A2AConnectivity ["A2A: Agent-to-Agent Boundary"]
+        AgentCore -- "A2A JSON-RPC + OAuth2 / MTLS" --> A2AGateway["A2A Client Gateway"]
+        A2AGateway -- "Agent Card Discovery" --> PartnerAgent["External Partner / Supplier Agent"]
+        PartnerAgent --> PartnerMCP["Partner Internal Tools (MCP)"]
+    end
+```
+
+### Comprehensive Comparison: MCP vs. A2A
+
+| Feature / Dimension | Model Context Protocol (MCP) | Agent-to-Agent Protocol (A2A) |
+|---|---|---|
+| **Primary Purpose** | Connects an **agent to tools, data, and resources** | Connects an **agent to other autonomous agents** |
+| **Standardization Body** | Open standard (Anthropic, Linux Foundation / LF AI & Data) | Open standard (v1.0 March 2026; Linux Foundation) |
+| **Typical Interaction Model** | Synchronous Request-Response (or long-running Task stream) | Multi-turn, asynchronous, collaborative negotiation |
+| **Discovery Mechanism** | Tool list introspection (`tools/list`, `resources/list`) | Agent Cards (`/.well-known/agent.json`), cryptographically signed |
+| **Context Sharing** | Tool parameters and raw execution output returned to model | Scoped, summarized business intent; intermediate scratchpad hidden |
+| **Security & Auth** | Local stdio, or Remote HTTP/SSE with OAuth 2.0 (RFC 9207) | Mutual TLS (mTLS), OAuth 2.0 Bearer tokens, DID / VC verifiable claims |
+| **Statefulness** | Stateless per tool invocation (except explicit Task objects) | Stateful conversation sessions across minutes, hours, or days |
+| **When to Use** | Exposing SQL queries, file I/O, REST APIs, or local system tools | Cross-organization workflows, vendor handoffs, inter-department delegation |
+
+### When to Use What? The Decision Rubric
+
+```mermaid
+flowchart TD
+    StartCheck{"What are you connecting to?"} --> CheckTarget{"Target capability type?"}
+    CheckTarget -- "Deterministic Action / Data API / DB" --> IsShared{"Is it within the same app or shared across apps?"}
+    IsShared -- "Single app, internal code" --> DirectCall["Plain Function Call / Internal SDK"]
+    IsShared -- "Shared across apps / Standardized tool" --> UseMCP["Model Context Protocol (MCP) Server"]
+
+    CheckTarget -- "Autonomous Entity that Reasons / Negotiates" --> CheckOrg{"Across trust boundary / team / vendor?"}
+    CheckOrg -- "Same team, same codebase" --> SubAgent["Framework Sub-Agent (LangGraph / AutoGen / Crew)"]
+    CheckOrg -- "Across teams, microservices, or vendors" --> UseA2A["Agent-to-Agent Protocol (A2A)"]
+```
+
+---
+
+## 5. Skills vs. Prompts vs. MCP Tools
+
+Enterprises struggle to organize their prompt libraries. The modern agent architecture distinguishes between **Prompts**, **Skills**, and **Tools**:
+
+```mermaid
+flowchart TD
+    UserQuery(["User Task"]) --> SystemPrompt["1. System Prompt / AGENTS.md (Always Loaded: Global Identity & Rules)"]
+    SystemPrompt --> SkillRegistry{"2. Skill Discovery (Progressive Disclosure)"}
+    SkillRegistry -- "Description Match" --> LoadSkill["Load SKILL.md on Demand (Playbook, Scripts, Templates)"]
+    LoadSkill --> ExecuteAction["3. Tool / MCP Execution (Actions, Verbs, APIs)"]
+    ExecuteAction --> Response(["Verified Business Result"])
+```
+
+| Element | What It Is | Lifecycle & Loading | Token Cost Impact | Primary Use Case |
+|---|---|---|---|---|
+| **System Prompt** | Foundational persona, hard safety rules, output schema rules | Loaded on **100% of calls** in the conversation | Fixed overhead ($500 - 2,000$ tokens per call) | Global behavior, brand voice, core security guardrails |
+| **Agent Skill (`SKILL.md`)** | Reusable operational playbook with instructions, reference schemas, and tested scripts | **Progressive Disclosure:** Model only sees 1-sentence description until task requires loading full skill | Dynamic loading (loads $1,000 - 4,000$ tokens only when activated) | Multi-step repeatable tasks (e.g., quarterly financial reconciliations, SOC2 evidence gathering) |
+| **Tool / MCP Tool** | Executable function interface (`name`, `description`, `input_schema`) | Schema registered in tool catalog; executed when LLM emits function call JSON | Schema consumes tokens; output payload consumes context tokens | Performing concrete actions: database read, API POST, file write, Python code execution |
+| **Dynamic Semantic Prompt** | Prompt template populated at runtime with retrieved variables and semantic examples | Assembled dynamically per user turn | Variable based on retrieved context | Few-shot in-context learning with domain-specific golden examples |
+
+---
+
+## 6. Tiered Memory Architecture: Short-Term, Long-Term, Semantic & Graph
+
+An agent without structured memory is either amnesic (forgets everything between turns) or context-bloated (crams millions of raw tokens into the window until recall collapses).
+
+```mermaid
+flowchart TB
+    subgraph MemoryTiers ["Enterprise Tiered Memory Subsystem"]
+        subgraph WorkingMem ["Tier 1: Short-Term Working Memory"]
+            ContextWindow["Active Model Context Window"]
+            Scratchpad["ReAct Thought Scratchpad"]
+            SlidingBuffer["Sliding Turn Buffer + Compaction"]
+        end
+
+        subgraph SessionMem ["Tier 2: Episodic Session Memory"]
+            ConversationStore[("Key-Value Session State (Redis / DynamoDB)")]
+            AsyncSummarizer["Async Background Context Compressor"]
+        end
+
+        subgraph PersistentMem ["Tier 3: Long-Term Persistent Memory"]
+            SemanticStore[("Vector Store: Embeddings & Fact Chunks")]
+            GraphStore[("Temporal Knowledge Graph: Entities, Relations, Timelines (Zep / Graphiti)")]
+            StructuredProfile[("User / Organization Semantic Profile (Postgres / JSON)")]
+        end
+    end
+
+    WorkingMem <--> AsyncSummarizer
+    AsyncSummarizer --> SessionMem
+    SessionMem --> PersistentMem
+    PersistentMem -. "Context-Curated Retrieval" .-> WorkingMem
+```
+
+### When to Use What: Vector Embeddings vs. Knowledge Graphs vs. Relational Stores
+
+| Memory & Storage Type | Underlying Technology | Query Paradigm | Strengths | Enterprise Weaknesses | Best Use Case |
+|---|---|---|---|---|---|
+| **Short-Term Working Memory** | Transformer KV Cache / Context Window Buffer | Direct in-context attention | Zero retrieval latency, perfect immediate recall | Limited by context window size; costs grow linearly with conversation length | Active multi-step reasoning turn, intermediate tool output buffer |
+| **Vector DB & Dense Embeddings** | Cosine similarity across floating-point vectors (HNSW / IVFFlat) | Semantic similarity search ($k$-NN) | Handles fuzzy, thematic queries; unstructured document search | **No temporal awareness;** misses exact keyword matches; cannot perform multi-hop graph walks | Unstructured document RAG, policy FAQs, style guidelines |
+| **Temporal Knowledge Graphs** | Graph databases (Neo4j, AWS Neptune) or Graphiti/Zep engine | Graph traversal (Cypher / NetworkX) + temporal edge invalidation | **Multi-hop reasoning;** tracks *when* facts change and invalidates outdated assertions | Higher indexing overhead; requires entity extraction pipeline | Cross-session customer profiles, multi-tier supply chains, corporate entity graphs |
+| **Relational / Key-Value Stores** | Postgres, DynamoDB, Redis, SQLite | Exact match SQL / key lookup | 100% deterministic, ACID transactions, sub-millisecond retrieval | No semantic search; requires structured schema | User account balances, order statuses, idempotency keys, session states |
+
+---
+
+## 7. Enterprise Security: OAuth 2.0, Identity Propagation & Secrets Isolation
+
+Securing agentic systems requires moving beyond static API keys to **zero-trust identity propagation** across models, orchestrators, sub-agents, and tools.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as End User
+    participant Client as Client Application
+    participant IdP as Identity Provider (OAuth2 / OIDC)
+    participant Orch as Agent Orchestrator
+    participant SubAgent as Sandboxed Sub-Agent
+    participant Tool as Remote MCP Tool / Enterprise API
+
+    User->>Client: Initiate request ("Transfer funds to Vendor X")
+    Client->>IdP: Authenticate user (Auth Code Flow + PKCE)
+    IdP-->>Client: User Access Token (claims: sub, roles, scopes)
+    Client->>Orch: API Request + User Bearer Token
+    Orch->>IdP: Token Exchange (RFC 8693) for Delegated Agent Token
+    IdP-->>Orch: Scoped Agent Token (limited lifetime, down-scoped permissions)
+
+    rect rgb(240, 248, 255)
+        Note over Orch,SubAgent: Secrets Isolation: Model Context NEVER sees OAuth tokens
+        Orch->>SubAgent: Dispatch Task (Parameters only; tokens stripped)
+        SubAgent->>SubAgent: Reason & Output Tool Call (transfer_funds)
+    end
+
+    Orch->>Tool: Execute Tool Call + Scoped Delegated Token in Authorization Header
+    Tool->>Tool: Validate Token Claims, Tenant ID & Resource Scopes
+    Tool-->>Orch: Tool Execution Result
+    Orch-->>Client: Final Verified Response
+```
+
+### Security Checklist for Production Agents
+
+- [x] **Secrets Isolation:** Long-lived credentials, database connection strings, and OAuth client secrets are **never injected into model prompts or system context**. The agent emits symbolic tool requests; the execution harness injects credentials out-of-band.
+- [x] **Identity Propagation (RFC 8693):** Downstream MCP servers and APIs validate the end-user's identity via delegated OAuth 2.0 tokens. Agents never operate with blanket "god-mode" administrative credentials.
+- [x] **Risk-Tiered Autonomy:** Read actions execute straight through; write actions require policy checks; irreversible actions (financial transfers, data deletions) trigger deterministic Human-in-the-Loop checkpoints.
+- [x] **Runtime Sandboxing:** Untrusted code execution (CodeAct), shell tools, and browser automation run in isolated ephemeral containers/microVMs (e.g., Firecracker, gVisor) with network egress filters.
+- [x] **Instruction Hierarchy & Spotlighting:** External inputs (emails, web pages, PDFs) are tagged as untrusted data channels to neutralize indirect prompt injection attacks.
+
+---
+
+## 8. Enterprise FinOps: Token Economics & Cost per Outcome
+
+FinOps for AI agents shifts the focus from **provider cost per million tokens** to **total cost per completed business outcome**.
+
+$$	ext{Cost per Successful Task} = rac{\sum (	ext{Model Tokens} + 	ext{Tool Executions} + 	ext{Vector Queries} + 	ext{Human Review Hours})}{	ext{Total Successful Outcomes}}$$
+
+```mermaid
+flowchart LR
+    Request(["Incoming Request"]) --> SemanticCache{"Semantic Cache Hit?"}
+    SemanticCache -- "Yes (<10ms, $0.00)" --> CachedOut(["Instant Cached Response"])
+    SemanticCache -- "No" --> Classify{"Complexity Classifier"}
+    Classify -- "Routine (75% volume)" --> CheapModel["Fast Low-Cost Model (Flash / Haiku / Mini)"]
+    Classify -- "Complex Reasoning (25%)" --> FrontierModel["Frontier Reasoning Model (Pro / Opus / Thinking)"]
+    CheapModel --> BudgetGovernor{"Token & Step Governor"}
+    FrontierModel --> BudgetGovernor
+    BudgetGovernor -- "Within Budget" --> TaskExec["Execute with Prompt Caching"]
+    BudgetGovernor -- "Budget Exceeded" --> FallbackLoop["Circuit Breaker / Human Escalation"]
+```
+
+### Enterprise FinOps Governance Levers
+
+1. **Semantic Caching:** Vector similarity matching on incoming requests deflects 30–60% of repeat queries at $\sim \$0.00$ incremental model cost.
+2. **Context Prefix Caching:** Pinning invariant system instructions, tool definitions, and few-shot examples in provider prompt caches reduces input token costs by **up to 75%** and cuts first-token latency by **50%**.
+3. **Cascade Routing:** Triaging 70–80% of routine traffic to lightweight models and reserving frontier reasoning models for high-complexity queries cuts blended platform spend by **50–70%**.
+4. **Hard Step & Token Ceilings:** Enforcing maximum loop counts (e.g., max 6 steps) and per-task spend budgets prevents infinite tool-calling loops from generating $\$100+$ single-session runaway bills.
+
+---
+
+## 9. Comprehensive AI Evaluation Framework (LLM Evals vs. Agent Evals)
+
+Evaluating autonomous agents requires assessing the entire decision trajectory, not just the text of the final response.
+
+| Dimension | LLM Evaluation (Single Turn) | Agent Evaluation (Multi-Step Trajectory) | Production Verification Tooling |
+|---|---|---|---|
+| **What is Measured** | Output text quality: fluency, sentiment, summarization faithfulness | Trajectory validity: tool selection, argument accuracy, plan efficiency, state transitions, goal completion | SWE-bench, $	au$-bench, GAIA, AgentDojo |
+| **Success Metric** | Perplexity, BLEU/ROUGE, LLM-as-a-Judge score | Task Success Rate (Pass@1), Goal Resolution Rate, Step Efficiency | Custom Golden Test Suites, Deterministic Test Runners |
+| **Input State** | Static prompt + context | Dynamic environment: database rows, external API responses, file trees | Ephemeral sandbox environments, mock API ledgers |
+| **Failure Detection** | Hallucinated facts, toxic tone, ungrounded claims | Infinite retry loops, unauthorized API mutations, dropped context during handoff | OpenTelemetry span analyzers, trace replay engines |
+
+---
+
+## 10. The AI-Driven Development Lifecycle (AIDLC)
+
+Bringing agentic systems to production requires replacing ad-hoc prototyping with a structured **AI-Driven Development Lifecycle (AIDLC)** that embeds security, evals, and governance into every delivery phase:
+
+```mermaid
+flowchart LR
+    D1["1. Discover & Scope"] --> D2["2. Specify & Data Classify"]
+    D2 --> D3["3. Architecture & Contracts"]
+    D3 --> D4["4. Sandbox Build & Tools"]
+    D4 --> D5["5. Continuous Evals & Red-Teaming"]
+    D5 --> D6["6. Gated Release & Canaries"]
+    D6 --> D7["7. Operate, Trace & FinOps"]
+    D7 -. "Production Feedback Loop" .-> D1
+```
+
+1. **Discover & Scope:** Identify measurable business problem, target KPI, baseline cost, and justify agent autonomy over deterministic code via the Evaluation Scorecard.
+2. **Specify & Classify:** Define data classification tiers (Public, Confidential, PII/PHI), acceptable risk boundaries, and user sign-off criteria.
+3. **Architecture & Contracts:** Specify typed schemas for tools (MCP), agent boundaries (A2A), identity propagation (OAuth2), and state persistence.
+4. **Sandbox Build & Progressive Disclosure:** Build specialized skills (`SKILL.md`), isolate execution in containers, and configure least-privilege tool access.
+5. **Continuous Evaluation & Red-Teaming:** Run automated regression benchmarks across golden task suites; execute prompt-injection and jailbreak attacks (`AgentDojo`).
+6. **Gated Canary Release:** Deploy behind feature flags with shadow evaluation; enforce 100% human-in-the-loop sign-off on irreversible actions.
+7. **Operate, Trace & FinOps:** Monitor distributed OpenTelemetry spans, trace IDs, token budgets, error recovery rates, and cost per successful outcome.
+
+---
+
 ## 52-Week Enterprise Implementation Curriculum
 
 This systematic 52-week curriculum guides enterprise architecture, data, and platform teams through a structured journey from basic deterministic outputs to full autonomous production control planes.
