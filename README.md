@@ -36,7 +36,9 @@ I'm curious: What has been the biggest challenge in your journey from AI proof o
 
 ---
 
-## The 12 Major Agentic AI Design Patterns
+## The 24 Enterprise Agentic AI Design Patterns
+
+### Core Foundational Patterns (01–12)
 
 | # | Pattern Folder | Core Analogy | Primary Business Value | Complexity Tier |
 |---|---|---|---|---|
@@ -52,6 +54,23 @@ I'm curious: What has been the biggest challenge in your journey from AI proof o
 | **10** | [10. Human-in-the-Loop & Governance](./10-human-in-the-loop-governance/) | Corporate expense approval limits by dollar tier | Automates 85%+ of routine work while gating high-risk actions behind 1-click sign-off | P0: Governance |
 | **11** | [11. Guardrails & Policy-as-Code](./11-guardrails-policy-as-code/) | Airport security scanners + building circuit breakers | Blocks prompt injections, PII leaks, and unauthorized spend in testable code | P0: Safety |
 | **12** | [12. Durable Execution & Computer Use](./12-durable-execution-computer-use/) | GPS-tracked freight train with universal track adapters | Survives crashes over multi-hour jobs and automates legacy "no-API" portals | Tier 4: Autonomous |
+
+### Advanced Production Micro-Architectures (13–24)
+
+| # | Pattern Folder | Core Analogy | Primary Business Value | Complexity Tier |
+|---|---|---|---|---|
+| **13** | [13. Inversion of Control (IoC) & Agent-Driven Harness](./13-inversion-of-control-agent-driven/) | Pilot inside a flight-control computer envelope | Harness owns loops, budgets, credentials, and checkpoints—zero runaway sessions | P0/P1: Runtime |
+| **14** | [14. Action-Selector Pattern](./14-action-selector-pattern/) | Bank teller behind glass with fixed action buttons | Provable control-flow resistance to prompt injection via Pydantic allowlists | P0: Security |
+| **15** | [15. Planner-Worker Separation](./15-planner-worker-separation/) | Chief architect dispatching focused build crews | Cuts long-running token spend 60–80% and prevents goal drift over 50+ steps | Tier 3: Long-Running |
+| **16** | [16. Ephemeral Sub-Agent Spawning](./16-sub-agent-spawning/) | Lead detective sending researchers into separate rooms | Isolates noisy logs and risky scans in disposable sandboxes | Tier 3: Multi-Agent |
+| **17** | [17. Parallel Tool Execution & Map-Reduce](./17-parallel-tool-map-reduce/) | Restaurant kitchen prep + executive briefing desk | Cuts multi-API latency 3x–8x and scales bulk analysis beyond context limits | Tier 2: Performance |
+| **18** | [18. Judge-Gated Finding Exchange](./18-judge-gated-finding-exchange/) | Peer-reviewed journal / newsroom fact-checking desk | Stops cascading hallucinations between parallel sub-agents | Tier 3: Verification |
+| **19** | [19. Budget-Aware Model Routing](./19-budget-aware-model-routing/) | Corporate travel policy + prepaid spending card | Guarantees per-task dollar ceilings and cuts platform inference spend 50–75% | P1: FinOps |
+| **20** | [20. Multi-Model Orchestration (Oracle vs. Worker)](./20-multi-model-orchestration/) | Specialist surgical team (surgeon, tech, auditor) | Pairs frontier reasoning Oracles with fast Workers and cross-provider Verifiers | Tier 3: Multi-Model |
+| **21** | [21. Working vs. Short-Term vs. Long-Term Memory](./21-tiered-memory-semantic-context/) | Notepad + desk folder + searchable CRM timeline | Eliminates stale-fact errors by combining Working, Session, Vector, Graph, and SQL stores | Tier 2/3: Memory |
+| **22** | [22. HITL Feedback & Continuous Learning Loops](./22-feedback-learning-loops/) | Senior partner redlines upgrading the firm playbook | Converts every human edit into golden evals and improved `SKILL.md` playbooks | P2: Learning |
+| **23** | [23. MCP & A2A Protocol Interop with OAuth 2.0](./23-mcp-a2a-oauth-interop/) | USB-C tool plugs + diplomatic passports | Standardizes internal tool access (MCP) and cross-org agents (A2A) with zero-trust OAuth 2.0 | P0/P3: Protocols |
+| **24** | [24. Chain-of-Thought, Scaling & Agent Evals](./24-chain-of-thought-agent-evals/) | Airline flight simulator + black-box flight recorder | Eliminates silent prompt regressions with 3-layer trajectory + outcome CI evals | P2: Evaluation |
 
 ---
 
@@ -498,6 +517,384 @@ flowchart LR
 5. **Continuous Evaluation & Red-Teaming:** Run automated regression benchmarks across golden task suites; execute prompt-injection and jailbreak attacks (`AgentDojo`).
 6. **Gated Canary Release:** Deploy behind feature flags with shadow evaluation; enforce 100% human-in-the-loop sign-off on irreversible actions.
 7. **Operate, Trace & FinOps:** Monitor distributed OpenTelemetry spans, trace IDs, token budgets, error recovery rates, and cost per successful outcome.
+
+---
+
+---
+
+## Advanced Agentic Patterns & Production Micro-Architectures
+*(Synthesized from enterprise production benchmarks and the `nibzard/awesome-agentic-patterns` catalog)*
+
+While the 12 core patterns define foundational topologies, production systems require specialized **micro-architectural patterns** to manage the messy realities of runtime execution: token limits, parallel tool thrashing, state corruption across long horizons, and non-deterministic agent drift.
+
+```mermaid
+flowchart TB
+    subgraph ControlAndRouting ["Control, IoC & Dispatch"]
+        IoC["Inversion of Control (Runtime Harness Driven)"]
+        ActionSel["Action-Selector Pattern (Pydantic Decoupled Execution)"]
+        BudgetRouter["Budget-Aware Model Routing (Token/Cost Guardrails)"]
+        MultiModel["Multi-Model Orchestration (Oracle vs. Worker Allocation)"]
+    end
+
+    subgraph MemoryHierarchyAdvanced ["Memory Subsystems & Working Context"]
+        WorkingCtx["Working Memory (Active Attention & KV Cache)"]
+        ShortTermSess["Session-Scoped Short-Term Memory (Sliding Buffer & Compaction)"]
+        LongTermStore["Long-Term Persistent Memory (Store & Graphiti)"]
+        SemanticContext["Semantic Context Assembly (Dynamic Few-Shot RAG)"]
+    end
+
+    subgraph LongRunningExecution ["Execution, Parallelism & Long-Running Work"]
+        PlannerWorker["Planner-Worker Separation (Strategic vs. Execution Separation)"]
+        SubAgentSpawn["Ephemeral Sub-Agent Spawning (Isolated Child Workspaces)"]
+        ParallelTools["Parallel Tool Dispatch (Non-Interfering Concurrent Execution)"]
+        MapReduce["Agentic Map-Reduce (Fan-Out Aggregation)"]
+    end
+
+    subgraph SafetyVerification ["Safety, Verification & Governance"]
+        JudgeGated["Judge-Gated Finding Exchange (Inter-Agent Validation Firewall)"]
+        HITLLoop["Human-in-the-Loop & Feedback Loops (Dual Maker-Checker Gates)"]
+        SecOAuth["Zero-Trust OAuth 2.0 / A2A / MCP Identity Bus"]
+    end
+
+    ControlAndRouting --> LongRunningExecution
+    LongRunningExecution --> MemoryHierarchyAdvanced
+    LongRunningExecution --> SafetyVerification
+```
+
+---
+
+### [Pattern 13: Inversion of Control (IoC) & Agent-Driven vs. Harness-Driven Execution](./13-inversion-of-control-agent-driven/)
+
+In traditional software, your procedural code calls an agent library as a passive function (`response = model.call()`). In **Inversion of Control (IoC)**, the framework/runtime harness retains the main event loop, lifecycle hooks, state persistence, and security gates, while the model functions as a pluggable cognitive decision component.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Harness as Runtime Harness (IoC Container)
+    participant Model as LLM / Agent Reasoning Core
+    participant Rail as Policy & Budget Guardrail
+    participant Tool as MCP / Environment Sandbox
+
+    Harness->>Harness: Load State Checkpoint & Assemble Invariant System Prompt
+    Harness->>Rail: Validate Active Step Budget & Cost Envelope
+    Rail-->>Harness: Budget Approved (Tokens Remaining: 42,000)
+    Harness->>Model: Invoke Model with Context Packet (Read-Only)
+    Model-->>Harness: Emit Desired Action Intent (`order_parts(sku=123)`)
+    Note over Harness,Model: IoC: Agent requests action; Harness controls execution
+    Harness->>Rail: Check Preconditions & OAuth2 Delegation Scopes
+    Rail-->>Harness: Precondition Passed
+    Harness->>Tool: Execute Tool in Sandbox & Capture Metrics
+    Tool-->>Harness: Return Tool Observation
+    Harness->>Harness: Persist Checkpoint to Store (State Ledger)
+    Harness->>Model: Feed Observation or Terminate on Goal Condition
+```
+
+* **The Architectural Shift:** The agent never directly opens network sockets or runs code on the host. The harness controls timeouts, retries, checkpointing, and token budgets. If the model spins in a hallucination loop, the harness terminates the session deterministically.
+* **Failure Modes Prevented:** Unchecked infinite retry loops, runaway API costs, uncommitted state loss on process crash, and sandbox escapes.
+
+---
+
+### [Pattern 14: Action-Selector Pattern (Pydantic Decoupled Execution)](./14-action-selector-pattern/)
+
+Directly executing arbitrary function names and free-form arguments emitted by an LLM is a major security and reliability hazard. The **Action-Selector Pattern** decouples intent classification from code execution by restricting model outputs to an enumeration of validated Action IDs mapped to strict Pydantic schemas.
+
+```mermaid
+flowchart LR
+    UserInput(["User / Tool Input"]) --> Selector["Action Selector (Constrained Classifier)"]
+    Selector -- "Matches Intent" --> Allowlist{"Action Allowlist<br/>[ACTION_READ, ACTION_TRANSFER, ACTION_DISPUTE]"}
+    Allowlist -- "Approved Action ID" --> SchemaCheck["Pydantic Schema Validator & Coercer"]
+    Allowlist -- "Unknown / Disallowed" --> Reject(["Deterministic Rail Rejection"])
+    SchemaCheck -- "Schema Valid" --> Dispatcher["Deterministic Enterprise Dispatcher (OAuth 2.0 Injected)"]
+    SchemaCheck -- "Schema Invalid" --> AutoRetry["Format Repair Feedback (Max 2)"]
+    Dispatcher --> Execute[("Target API / DB")]
+```
+
+* **Zero Prompt Injection in Tool Execution:** Raw, untrusted tool observations (e.g., scraped web text, incoming emails) never enter the selector prompt without explicit **Spotlighting** delimitation.
+* **Deterministic Parameter Coercion:** If the model emits a string representation of a float or an unformatted date, Pydantic handles coercion outside the model context, avoiding costly LLM repair calls.
+
+---
+
+### [Pattern 15: Planner-Worker Separation for Long-Running Tasks](./15-planner-worker-separation/)
+
+When a single agent attempts to plan a 20-step codebase migration or multi-day audit while also executing low-level shell commands and editing files, the context window rapidly fills with command outputs. By step 8, the original goal drifts out of attention (*Lost in the Middle*). 
+
+**Planner-Worker Separation** enforces a strict architectural boundary between a **Strategic Planner** (running on an advanced model) and one or more **Tactical Workers** (running on fast, specialized models).
+
+```mermaid
+flowchart TB
+    Task(["Complex High-Level Objective"]) --> Planner["Strategic Planner (Frontier Reasoning Model)"]
+    Planner --> PlanLedger[("Durable Plan Ledger<br/>- Step Checklist<br/>- Preconditions & Invariants<br/>- Success Criteria")]
+    
+    subgraph ExecutionBoundary ["Tactical Execution Boundary"]
+        Dispatcher["Task Dispatcher (IoC Harness)"]
+        Worker1["Worker Agent 1: Scrape & Parse (Flash / Mini)"]
+        Worker2["Worker Agent 2: Code Transform (Fast Coder)"]
+        Worker3["Worker Agent 3: Test Runner (Deterministic)"]
+    end
+
+    PlanLedger --> Dispatcher
+    Dispatcher --> Worker1
+    Dispatcher --> Worker2
+    Dispatcher --> Worker3
+
+    Worker1 -. "Pruned Summary Only" .-> PlanLedger
+    Worker2 -. "Diff & Test Status" .-> PlanLedger
+    Worker3 -. "Pass/Fail Assertion" .-> PlanLedger
+
+    PlanLedger --> Review{"Milestone Reached?"}
+    Review -- "No / Blocked" --> Planner
+    Review -- "Yes" --> Finalize(["Verified Task Completion"])
+```
+
+* **Context Isolation:** Tactical workers execute inside isolated context sandboxes. Their intermediate tool noise (e.g., thousands of lines of compiler logs or curl responses) is discarded. Only a pruned, schema-validated summary is posted back to the Planner's ledger.
+* **Token Savings:** Saves $60–80\%$ on input tokens because the expensive Planner is only invoked at milestones or on plan invalidation, not on every terminal command.
+
+---
+
+### [Pattern 16: Ephemeral Sub-Agent Spawning with Scoped Workspaces](./16-sub-agent-spawning/)
+
+Rather than having long-lived specialist agents constantly running in background memory, a primary agent dynamically spawns **ephemeral sub-agents** for isolated, parallel, or risky investigations.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Main as Primary Agent (Main Context)
+    participant Harness as Sub-Agent Lifecycle Manager
+    participant Child as Ephemeral Sub-Agent (Fresh Sandbox)
+    participant Evals as Output Scrubber & Validator
+
+    Main->>Harness: Spawn Request (Target Task: "Audit dependency tree for CVEs")
+    Harness->>Harness: Create Branch Workspace (Isolated Virtual Filesystem)
+    Harness->>Child: Initialize Sub-Agent (Pruned Context + Scoped Tools Only)
+    Child->>Child: Execute 15 Terminal Commands & Dependency Graph Analysis
+    Child-->>Harness: Raw Finding: "Found 2 Critical CVEs in package.json"
+    Harness->>Evals: Validate & Scrub Output Schema
+    Evals-->>Harness: Validated Brief
+    Harness->>Harness: Destroy Child Container & Branch Workspace (Wipe Temp State)
+    Harness-->>Main: Deliver Clean 3-Sentence Finding (Zero Workspace Clutter)
+```
+
+* **Workspace Isolation:** Sub-agents receive a copy-on-write branch or ephemeral directory. Even if a sub-agent executes a destructive command (`rm -rf` or file corruptions), the primary agent's workspace is completely protected.
+* **Context Cleanliness:** The primary agent receives only the final structured finding, preserving its working memory for high-level user coordination.
+
+---
+
+### [Pattern 17: Parallel Tool Execution & Agentic Map-Reduce](./17-parallel-tool-map-reduce/)
+
+Sequential tool execution is the #1 cause of unacceptably high latency in production agents. When a task requires querying 10 accounts, scraping 5 URLs, or checking 8 compliance rules, **Parallel Tool Execution** and **Agentic Map-Reduce** parallelize IO-bound tasks concurrently.
+
+```mermaid
+flowchart LR
+    Goal(["Analyze 10 Vendor Invoices"]) --> Splitter["Agentic Map / Fan-Out Dispatcher"]
+    
+    subgraph ParallelWorkers ["Concurrent Worker Threads"]
+        T1["Worker 1: Parse Invoice A"]
+        T2["Worker 2: Parse Invoice B"]
+        T3["Worker 3: Parse Invoice C"]
+        TN["Worker N: Parse Invoice N"]
+    end
+
+    Splitter --> T1
+    Splitter --> T2
+    Splitter --> T3
+    Splitter --> TN
+
+    T1 --> Reducer["Agentic Reduce / Synthesizer"]
+    T2 --> Reducer
+    T3 --> Reducer
+    TN --> Reducer
+
+    Reducer --> Consolidated(["Consolidated Accounts Payable Audit"])
+```
+
+* **Latency Reduction:** End-to-end wall-clock time drops from $\sum_{i=1}^n t_i$ to $\max(t_i) + t_{	ext{reduce}}$. For 10 parallel lookups averaging 1.5 seconds, response time drops from **15 seconds to under 2 seconds**.
+* **Failure Resilience:** Non-critical worker timeouts (e.g., 1 vendor URL unreachable) are isolated via fallback defaults, preventing a single slow dependency from blocking the entire pipeline.
+
+---
+
+### [Pattern 18: Judge-Gated Finding Exchange Between Sub-Agents](./18-judge-gated-finding-exchange/)
+
+When multiple sub-agents collaborate (e.g., in a code-review swarm or financial risk committee), allowing them to talk directly to one another without supervision causes **cascading error propagation** and **hallucination amplification**. 
+
+The **Judge-Gated Finding Exchange** forces all inter-agent discoveries through an independent validation firewall before other agents can consume them.
+
+```mermaid
+flowchart TB
+    SubAgentA["Specialist Agent A (Tax Law)"] -- "Raw Discovery / Assertion" --> Gate{"Validation Judge / Gate<br/>- Strict Schema Compliance<br/>- Citation Faithfulness Check<br/>- Hallucination Filter"}
+    Gate -- "Rejected: Unverified Claim" --> SubAgentA
+    Gate -- "Approved: Verified Fact with Citation" --> SharedLedger[("Curated Knowledge Bus / Shared State")]
+    SharedLedger --> SubAgentB["Specialist Agent B (Corporate Structuring)"]
+    SharedLedger --> SubAgentC["Specialist Agent C (Audit Compliance)"]
+```
+
+* **Independent Evaluation:** The Judge uses an isolated context window with deterministic rubric tests (regex, AST, database assertions) or an adversarial critic model.
+* **Elimination of Groupthink:** Prohibits agents from validating their own output or rubber-stamping peers' assumptions without ground-truth citations.
+
+---
+
+### [Pattern 19: Budget-Aware Model Routing & Cost-Adaptive Optimization](./19-budget-aware-model-routing/)
+
+Enterprise agents must operate within explicit unit-economics constraints. **Budget-Aware Model Routing** continuously calculates token consumption, remaining task budget, and complexity signals to route dynamically between model tiers.
+
+```mermaid
+flowchart TD
+    In(["Incoming Task"]) --> CostTracker{"Active Session Cost & Step Ledger"}
+    CostTracker -- "Task Budget Remaining > $0.50 & Hard Logic" --> Tier1["Frontier Model (Claude Opus / GPT-4o / Gemini Pro)"]
+    CostTracker -- "Task Budget Constrained or Routine Extraction" --> Tier2["Cost-Optimized Model (Claude Haiku / GPT-4o-mini / Gemini Flash)"]
+    CostTracker -- "Budget Near Exhaustion (< $0.05)" --> Tier3["Deterministic Fallback API / Human Escalation"]
+    Tier1 --> Exec["Execute Tool / Step"]
+    Tier2 --> Exec
+    Tier3 --> Exec
+    Exec --> CostTracker
+```
+
+* **Hard Stop Controls:** Enforces hard financial circuit breakers (e.g., max \$2.00 per task run, max 8 total steps, max 3 retries).
+* **Dynamic Model Switching:** A session can start with a frontier model for initial architectural planning, switch to ultra-low-cost models for batch code edits, and switch back to a frontier model for final verification.
+
+---
+
+### [Pattern 20: Multi-Model Orchestration (Oracle vs. Worker Paradigm)](./20-multi-model-orchestration/)
+
+Different LLMs excel at fundamentally different tasks. Rather than standardizing on a single model provider across an entire enterprise workflow, **Multi-Model Orchestration** pairs complementary models according to their empirical strengths:
+
+| Architectural Role | Recommended Model Characteristic | Best-in-Class Archetype | Responsibility in Workflow |
+|---|---|---|---|
+| **The Oracle / Architect** | High reasoning benchmark, large context, strong system prompt compliance | Frontier Reasoning Models (OpenAI o1/o3, Gemini 2.0 Flash Thinking, Claude 3.5 Sonnet) | Upfront task decomposition, conflict arbitration, security review, edge-case analysis |
+| **The Worker / Executor** | Fast time-to-first-token (TTFT), low cost per million tokens, high tool-calling speed | Compact Tier Models (Gemini Flash, Claude Haiku, GPT-4o-mini) | Parsing unstructured inputs, running repetitive API lookups, preliminary draft generation |
+| **The Verifier / Critic** | High adversarial factuality, deterministic schema scoring | Specialized Validator / Fine-Tuned Small Model (Llama-Guard, Mistral NeMo) | Post-generation safety screening, hallucination cross-examination, PII redaction |
+
+---
+
+### [Pattern 21: Context Window Management: Working vs. Short-Term vs. Long-Term Memory](./21-tiered-memory-semantic-context/)
+
+A structured comparison of how context and memory transition across temporal boundaries:
+
+```mermaid
+flowchart LR
+    subgraph WMem ["1. Working Memory (Seconds)"]
+        ActiveTokens["Active Attention Window"]
+        KVBuffer["KV Cache Buffer"]
+        ScratchpadTokens["Current Turn Scratchpad"]
+    end
+
+    subgraph SMem ["2. Short-Term Memory (Minutes / Session)"]
+        SlidingWindow["Sliding Turn History"]
+        CompactState["Auto-Compacted Checkpoints"]
+        SessionVars["Session Key-Value State"]
+    end
+
+    subgraph LMem ["3. Long-Term Memory (Days / Months / Years)"]
+        VectorDB["Vector Database (Semantic Embeddings)"]
+        Graphiti["Temporal Knowledge Graph (Facts & Invalidation)"]
+        UserArchive["Cold Storage User Profiles"]
+    end
+
+    WMem -- "Turn Ends: Compress & Prune" --> SMem
+    SMem -- "Session Ends: Extract Entities & Consolidate" --> LMem
+    LMem -. "Semantic Retrieval & Entity Injection" .-> WMem
+```
+
+| Memory Tier | Retention Duration | Storage Substrate | Retrieval Latency | Cost Profile | Compaction & Eviction Strategy |
+|---|---|---|---|---|---|
+| **Working Memory** | Single execution step (1–60 seconds) | Model Attention Context (RAM / GPU VRAM) | $0$ ms (in-context) | Highest (billed on every forward pass) | Aggressive pruning; discard raw tool outputs after observation extraction. |
+| **Short-Term Memory** | Active session / conversation (minutes to hours) | In-memory key-value store (Redis, DynamoDB, SQLite) | $5 - 25$ ms | Low | Sliding window with automated recursive LLM summarization. |
+| **Long-Term Memory** | Cross-session / persistent (months to years) | Vector DB (Pinecone, Qdrant) + Knowledge Graph (Zep, Neo4j) | $50 - 250$ ms | Very Low (storage cost only until retrieved) | Entity extraction, importance decay scoring, and temporal invalidation. |
+
+---
+
+### [Pattern 22: Human-in-the-Loop Feedback & Learning Loops](./22-feedback-learning-loops/)
+
+Production agents do not improve in a vacuum. A mature enterprise architecture implements **closed feedback loops** where human corrections, approvals, and rejections actively update agent behavior.
+
+```mermaid
+flowchart TD
+    ActionProposed["Agent Proposes Action (Tier 3 Risk)"] --> Gate{"Policy Checkpoint"}
+    Gate -- "Exceeds Autonomy Threshold" --> ApprovalUI["Human Reviewer Dashboard (Slack / Web Card)"]
+    ApprovalUI -- "1-Click Approve" --> CommitAction["Execute Action & Commit"]
+    ApprovalUI -- "Human Edits Draft" --> DiffEngine["Capture Semantic Diff & Correction"]
+    ApprovalUI -- "Human Rejects" --> RejectAction["Rollback Transaction (Saga Compensate)"]
+
+    DiffEngine --> EvalStore[("Enterprise Golden Dataset / Regression Suite")]
+    EvalStore --> FineTune["Weekly Prompt / Few-Shot Update & Skill Refinement"]
+    FineTune -. "Deployed to Next Version" .-> ActionProposed
+```
+
+* **Dual Benefit:** Human-in-the-loop is not just a risk mitigation guardrail; it is the **primary data generation engine** for continuous agent improvement.
+* **Golden Task Harvesting:** Every human correction to an agent's draft is automatically sanitized, anonymized, and committed to the golden regression evaluation suite.
+
+---
+
+## The Enterprise Decision Matrix: Choosing the Right Option
+
+Before choosing an architectural pattern, answering these **5 mandatory qualification questions** prevents over-engineering and aligns technology with business risk.
+
+```mermaid
+flowchart TD
+    Q1{"Q1: Are the execution steps fixed & known in advance?"}
+    Q1 -- "Yes (100% Deterministic)" --> P_Chain["Use Pattern 01: Prompt Chaining / Code Pipeline"]
+    Q1 -- "No (Dynamic)" --> Q2{"Q2: What is the financial / clinical cost of a mistake?"}
+    
+    Q2 -- "High / Irreversible (Money, Delete, Health)" --> P_HITL["Must Gate with Pattern 10: HITL + Pattern 14: Action-Selector"]
+    Q2 -- "Low / Informational" --> Q3{"Q3: Does the task require multiple distinct systems (>15 tools)?"}
+    
+    Q3 -- "Yes (Multi-Domain)" --> Q4{"Q4: Are the systems within one team or across org boundaries?"}
+    Q3 -- "No (Single Domain)" --> P_ReAct["Use Pattern 04: Tool Use & ReAct / Pattern 05: Planning"]
+    
+    Q4 -- "Across Teams / Vendors" --> P_A2A["Use Pattern 07: Multi-Agent with A2A Protocol"]
+    Q4 -- "Same Codebase / Microservice" --> P_SubAgent["Use Pattern 16: Ephemeral Sub-Agents with MCP Tools"]
+    
+    P_A2A --> Q5{"Q5: Does the task take longer than 60 seconds?"}
+    P_SubAgent --> Q5
+    P_ReAct --> Q5
+    P_Chain --> Q5
+    
+    Q5 -- "Yes (Minutes / Hours)" --> P_Durable["Must Enforce Pattern 12: Durable Checkpoint-Resume + Pattern 15: Planner-Worker"]
+    Q5 -- "No (Sub-minute)" --> P_Standard["Standard Synchronous Execution with Token Budgets"]
+```
+
+### The 5 Architecture Qualification Questions
+
+#### Question 1: Are the execution steps and decision logic known in advance?
+* **If Yes:** Stop. Do not build an autonomous agent. Build a **deterministic pipeline (Pattern 01)** or hardcoded state machine with bounded LLM extraction steps.
+* **If No:** Use an **agentic loop (Pattern 04)** or **Plan-and-Execute (Pattern 05)** with runtime tool selection.
+
+#### Question 2: What is the maximum business, legal, or financial blast radius of an incorrect action?
+* **If High (Irreversible mutations, wire transfers, patient record updates):** Require **Risk-Tiered Governance (Pattern 10)**, **Action-Selector decoupling (Pattern 14)**, and **Judge-Gated validation (Pattern 18)**.
+* **If Low (Read-only search, drafting internal copy):** Allow higher autonomous freedom with fast cascade routing.
+
+#### Question 3: Does the task require more than 15 tools or span conflicting security domains?
+* **If Yes:** Do not use a monolithic single agent. Partition cognition across **Supervisor Orchestrator (Pattern 07)**, **Planner-Worker Separation (Pattern 15)**, or **Sub-Agent Spawning (Pattern 16)**.
+* **If No:** Keep a single focused agent with native MCP tools to avoid multi-agent coordination overhead.
+
+#### Question 4: Is collaboration occurring across organizational/vendor boundaries or within a single codebase?
+* **If Cross-Organization / Cross-Team:** Adopt the **Agent-to-Agent Protocol (A2A)** with signed Agent Cards and OAuth2 tokens.
+* **If Same Codebase:** Use internal function calls or framework sub-agents; A2A introduces unnecessary network serialization latency.
+
+#### Question 5: Does task completion require more than 60 seconds or span multiple user sessions?
+* **If Yes:** You must implement **Durable Execution & Checkpointing (Pattern 12)** and **Tiered Memory (Pattern 21)**. Synchronous HTTP connections will drop and crash long-running state.
+* **If No:** Use lightweight, in-memory working context with streaming tokens and strict timeouts.
+
+---
+
+### Comparative Evaluation Matrix Across All Architectural Paradigms
+
+| Architectural Pattern | Latency Profile | Cost Multiplier | Failure Mode Risk | Enterprise Security Posture | Best Starting Archetype |
+|---|---|---|---|---|---|
+| **01. Prompt Chaining** | Fast (p95 < 3s) | Lowest ($1.0	imes$ baseline) | Step failure cascades if unhandled | High (Deterministic gates at every step) | Batch data onboarding, document extraction |
+| **02. Routing** | Ultra-Fast (< 500ms) | Low ($0.3 - 0.5	imes$ baseline) | Misclassification of edge intents | High (Fallback defaults on low confidence) | Omnichannel support intake, multi-tier SLAs |
+| **03. Parallelization** | Concurrent (< 4s total) | Moderate ($n 	imes$ workers) | Straggler workers delaying aggregator | Medium (Parallel data leakage risks) | Multi-angle risk review, localized marketing |
+| **04. Tool Use & ReAct** | Interactive (2–6s) | Moderate ($1.5 - 2.5	imes$) | Infinite loop on unclear tool output | High (Requires strict MCP schema checks) | Live operational queries, CRM updates |
+| **05. Planning (Plan-and-Execute)** | Deliberate (5–12s) | Moderate ($2.0 - 3.0	imes$) | Infeasible plan generation | High (Draft-Preview-Approve checkpoints) | Supply chain recovery, audit preparation |
+| **06. Reflection / Evaluator** | Iterative (4–10s) | Moderate ($2.0 - 4.0	imes$) | Diminishing return over-editing | High (Objective rubric scoring) | Legal contracts, code generation, clinical appeals |
+| **07. Multi-Agent Orchestrator** | High (6–18s) | High ($2.5 - 5.0	imes$) | Supervisor bottleneck / ping-ponging | High (Isolated domain tokens & contracts) | M&A due diligence, multidisciplinary healthcare |
+| **13. Inversion of Control (IoC)** | Bounded by Harness | Optimized via Budgets | Minimal (Harness terminates rogue runs) | Highest (Zero model control of host/auth) | Regulated banking & clinical control planes |
+| **14. Action-Selector** | Instant Validation | Low | Format mismatch if schema rejects | Highest (Provable prompt-injection immunity) | Financial transactions, database mutations |
+| **15. Planner-Worker** | Asynchronous | Optimized ($60\%$ token savings) | Planner-worker context misalignment | High (Pruned summaries only to planner) | Multi-hour code migrations, regulatory audits |
+| **16. Sub-Agent Spawning** | Isolated Parallel | Low to Moderate | Orphaned child workspaces if unpruned | High (Ephemeral sandbox destruction) | Dependency vulnerability auditing, web research |
+| **17. Parallel Tools (Map-Reduce)** | Sub-second per branch | Scales with dataset size | Reducer context overflow on large fan-in | Medium (Requires worker egress limits) | Bulk document processing, portfolio screening |
+| **18. Judge-Gated Exchange** | Moderate (+500ms gate) | Low additional check cost | Judge false-rejection of subtle findings | Highest (Zero cross-agent hallucination) | Forensic fraud detection, oncology boards |
+| **19. Budget-Aware Routing** | Dynamic | Lowest Guaranteed Ceiling | Premature task abort if budget too tight | High (Enforces deterministic spend limits) | SaaS multi-tenant enterprise agent platforms |
+| **20. Multi-Model Orchestration** | Balanced | Cost-Optimal ($40-60\%$ lift) | Schema incompatibility across providers | High (Provider diversity prevents outages) | Complex code generation and architectural synthesis |
 
 ---
 
