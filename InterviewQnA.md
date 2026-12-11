@@ -36,6 +36,7 @@
 - Part 32: Advanced Agent Security & Threat Modeling (Q463–Q472)
 - Part 33: Production Reliability, Cost Firewalls & Trace Replay (Q473–Q479)
 - Part 34: Enterprise Agent System Design Blueprints (Q480–Q484)
+- Part 35: Enterprise RAG Patterns Mastery — Naive to Agentic & Beyond (Q485–Q494)
 
 ## Part 1: Agentic AI Fundamentals
 
@@ -3299,5 +3300,57 @@ Treat system prompts and `SKILL.md` files exactly like production code: (1) vers
   3. **Safety & Kill-Switch Plane:** central policy-as-code rails, per-team **Cost Firewalls**, and global emergency kill switches.
   4. **Shared Observability & Eval Plane:** unified OpenTelemetry trace ingestion, CI/CD Golden Eval templates (`pass^k`), and FinOps chargeback dashboards attributing cost per successful outcome by business unit.
   5. **Self-Service Guardrailed SDK:** golden templates so any team can ship a compliant, traced, evaluated agent in days instead of reinventing infrastructure.
+
+---
+
+## Part 35: Enterprise RAG Patterns Mastery — Naive to Agentic & Beyond
+
+**Q485. Compare Naive RAG, Hybrid RAG, Structured RAG, GraphRAG, and Agentic RAG in one table.**
+
+| RAG Pattern | Core Mechanism | Best For | Primary Limitation |
+|---|---|---|---|
+| **Naive RAG** | Fixed chunking → dense vector top-$k$ | Quick prototypes & small clean FAQs | Misses exact IDs/SKUs, loses chunk context, no multi-hop |
+| **Hybrid RAG** | BM25 lexical + dense vector + RRF + Cross-Encoder Rerank | **Default enterprise production baseline** | Single-shot; struggles on SQL math or multi-hop joins |
+| **Structured RAG** | Self-querying metadata filters & Text-to-SQL | Exact counts, sums, balances, date ranges, BI | Requires clean schemas and SQL validation/sandboxing |
+| **GraphRAG** | Knowledge graph entities, relations & community summaries | Multi-hop entity networks & global corpus themes | Higher upfront indexing and maintenance cost |
+| **Agentic RAG** | Agent plans queries, chooses retrievers, critiques & loops | Open-ended, multi-source investigations & Deep Research | Higher latency and token cost; needs step/budget caps |
+
+**Q486. Why does Naive RAG fail in enterprise production, and why is Hybrid RAG + Reranking the minimum baseline?**
+
+Dense vector embeddings capture general meaning well, but they often miss exact product SKUs, error codes, ticker symbols, or legal statute numbers (`Section 409A`). **Hybrid RAG** runs BM25 lexical search alongside dense vector search, merges both ranked lists via **Reciprocal Rank Fusion (RRF)**, and uses a **Cross-Encoder Reranker** to score the top 50 candidates down to the best 5—dramatically improving recall and precision with minimal latency.
+
+**Q487. What is Structured RAG (Text-to-SQL & Self-Querying Metadata RAG), and when should you NEVER use Vector RAG?**
+
+**Structured RAG** translates a user's question into deterministic SQL queries or metadata filter predicates (`status = 'active' AND region = 'EU'`). Never use Vector RAG for **counts, totals, averages, exact financial math, or live inventory**—vector search only returns a handful of similar text snippets and will hallucinate aggregations. Always route quantitative queries to validated, read-only Structured RAG / SQL tools.
+
+**Q488. When is GraphRAG (or LightRAG / HippoRAG) worth its indexing complexity?**
+
+Use **GraphRAG** when answers require **multi-hop entity traversal** (e.g., tracing beneficial ownership across shell companies, or Tier-2 supplier blast-radius analysis) or **global sensemaking** across thousands of documents ("What are the top systemic compliance risks across all 400 audit reports?"). Do NOT pay GraphRAG's entity-extraction indexing cost for simple single-document policy lookups where Hybrid RAG already scores 95%+.
+
+**Q489. What are Corrective RAG (CRAG) and Self-RAG?**
+
+- **CRAG (Corrective RAG):** Runs a lightweight relevance grader on retrieved chunks *before* generating the final answer. If relevance is low or ambiguous, it rewrites the query or falls back to an alternate index or authoritative web search.
+- **Self-RAG:** The model decides dynamically whether retrieval is needed at all, critiques whether retrieved passages actually support its claims, and verifies sentence-level faithfulness before outputting.
+
+**Q490. What are Contextual Retrieval and Hierarchical (Parent-Child) RAG?**
+
+When a long policy or contract is split into 300-token chunks, an isolated chunk like *"Revenue grew 3% over the prior quarter"* loses which company and year it refers to. **Contextual Retrieval** prepends a short LLM-generated document/section summary to each chunk *before* embedding and BM25 indexing (cutting retrieval failures by up to 67%). **Parent-Child (Hierarchical) RAG** embeds small child chunks for sharp search precision, then swaps in the full surrounding parent section when feeding the LLM so no context is cut off.
+
+**Q491. What is Multimodal / Vision RAG (`ColPali`), and why does it beat OCR for enterprise PDFs?**
+
+Traditional PDF pipelines run OCR to strip text, which destroys bar charts, scatter plots, nested financial tables, and architectural diagrams. **Multimodal / Vision RAG (`ColPali`)** embeds each PDF page or slide directly as visual patches using a Vision-Language Model, retrieving the exact visual pages and passing them to a multimodal LLM—unlocking accurate M&A pitch-deck, engineering blueprint, and earnings-chart analysis.
+
+**Q492. What is Cache-Augmented Generation (CAG), and when does it beat RAG?**
+
+**Cache-Augmented Generation (CAG)** skips retrieval entirely: when your entire knowledge base fits inside a model's long context window (e.g., < 200k tokens such as a single RFP, product manual, or bounded codebase) and does not change every minute, you preload and pin the corpus in the provider's **prompt prefix cache**. You get 100% recall (zero missed chunks), simpler architecture, and up to 75% lower cost/latency on repeated queries.
+
+**Q493. What are Adaptive RAG and Query-Transformation RAG (`HyDE`, Multi-Query, Step-Back)?**
+
+- **Adaptive / Routed RAG:** Classifies query complexity upfront—skipping retrieval for greetings, using fast Hybrid RAG for simple lookups, routing math to Structured SQL, and invoking Agentic/Graph RAG only when multi-hop reasoning is needed.
+- **Query-Transformation RAG:** Bridges vocabulary gaps before searching—**HyDE** (Hypothetical Document Embeddings) generates a draft hypothetical answer and embeds *that* to match formal document wording; **Multi-Query** expands a prompt into 3–5 parallel search variations; **Step-Back Prompting** retrieves broader foundational principles alongside specific facts.
+
+**Q494. Why must enterprise RAG enforce ACLs via pre-filtering rather than post-filtering?**
+
+In **Zero-Trust RAG**, document-level access permissions (ACLs) must be enforced **inside the vector/search index query (pre-filtering)** using the caller's delegated OAuth 2.0 identity. If you retrieve top-10 globally and **post-filter** unauthorized docs afterward, a low-privilege user may end up with 0–1 usable chunks (destroying recall), and timing/existence leaks can reveal confidential documents they should never know exist.
 
 ---

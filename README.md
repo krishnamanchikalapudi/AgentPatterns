@@ -409,6 +409,25 @@ flowchart TB
 | **Temporal Knowledge Graphs** | Graph databases (Neo4j, AWS Neptune) or Graphiti/Zep engine | Graph traversal (Cypher / NetworkX) + temporal edge invalidation | **Multi-hop reasoning;** tracks *when* facts change and invalidates outdated assertions | Higher indexing overhead; requires entity extraction pipeline | Cross-session customer profiles, multi-tier supply chains, corporate entity graphs |
 | **Relational / Key-Value Stores** | Postgres, DynamoDB, Redis, SQLite | Exact match SQL / key lookup | 100% deterministic, ACID transactions, sub-millisecond retrieval | No semantic search; requires structured schema | User account balances, order statuses, idempotency keys, session states |
 
+### Enterprise RAG Patterns Spectrum: Naive → Hybrid → Structured → Graph → Agentic (+ 7 Production Essentials)
+
+See the full playbook in [08. Enterprise RAG Patterns](./08-agentic-rag-deep-research/). Never default to Naive RAG in production—select the exact retrieval pattern justified by your data structure and query complexity:
+
+| # | RAG Pattern | Core Mechanism | When to Use |
+|---|---|---|---|
+| **1** | **Naive RAG** | Fixed chunking → dense vector top-$k$ | Rapid prototypes and small, clean prose FAQs only |
+| **2** | **Hybrid RAG** | BM25 lexical + dense vector + RRF + Cross-Encoder Rerank | **Mandatory enterprise baseline** (handles exact SKUs, clause IDs & semantics) |
+| **3** | **Structured RAG** | Self-query metadata filters & Text-to-SQL over relational tables | Quantitative math, aggregations, dates, inventory, and BI queries |
+| **4** | **GraphRAG / LightRAG** | Entity-relation knowledge graph + community summaries | Multi-hop entity networks (UBO, supply chains) & corpus-wide global questions |
+| **5** | **Agentic RAG & Deep Research** | Autonomous `Plan → Search → Critique → Synthesize` loop | Open-ended, multi-source investigations across SQL, Vector, Graph & Web |
+| **6** | **Corrective (CRAG) & Self-RAG** | Pre-generation relevance grading + web fallback + faithfulness critique | Regulated clinical, legal, and fiduciary domains requiring near-100% grounding |
+| **7** | **Contextual & Parent-Child RAG** | Prepend document context to chunks; index small children, return full parents | Long contracts, technical manuals, and policies where isolated chunks lose meaning |
+| **8** | **Multimodal / Vision RAG (`ColPali`)** | Visual patch embeddings over PDFs, charts, tables & slide decks | Earnings decks, CAD diagrams, and PDFs where text-only OCR destroys layout |
+| **9** | **Adaptive / Routed RAG** | Upfront query router skipping RAG or picking Simple vs. SQL vs. Agentic | Mixed-complexity assistants optimizing cost, latency & clean abstention |
+| **10** | **Cache-Augmented Generation (CAG)** | Pin bounded corpus (< 200k tokens) in provider long-context prefix cache | Single RFPs, product manuals, or static codebases—zero retrieval recall loss |
+| **11** | **Zero-Trust ACL & Provenance RAG** | Pre-filtered document ACLs inside index + freshness + Spotlighting | **Mandatory for all internal / multi-tenant enterprise RAG** |
+| **12** | **Query-Transformation (`HyDE`)** | Hypothetical document expansion, multi-query & step-back prompting | Short, vague user queries with vocabulary mismatch against formal docs |
+
 ---
 
 ## 7. Enterprise Security: OAuth 2.0, Identity Propagation & Secrets Isolation
@@ -1110,12 +1129,16 @@ timeline
   - Ref: [GraphRAG, arXiv:2404.16130](https://arxiv.org/abs/2404.16130)
   - Ref: [HippoRAG, arXiv:2405.14831](https://arxiv.org/abs/2405.14831)
   - Ref: [LightRAG, arXiv:2410.05779](https://arxiv.org/abs/2410.05779)
-- **Contextual Retrieval + Hybrid Search + Query Rewriting + Reranking** — Prepend chunk-specific context before indexing, combine lexical and dense retrieval, rewrite queries, and rerank for precision.
+- **Contextual Retrieval + Hybrid Search + Parent-Child + Query Transformation (`HyDE`) + Reranking** — Prepend chunk-specific context before indexing, index small children while returning parent sections, combine BM25 and dense retrieval, expand/rewrite queries, and rerank for precision.
   - Ref: [Anthropic, Contextual Retrieval](https://www.anthropic.com/news/contextual-retrieval)
+  - Ref: [HyDE, arXiv:2212.10496](https://arxiv.org/abs/2212.10496)
   - Ref: [IRCoT, arXiv:2212.10509](https://arxiv.org/abs/2212.10509)
   - Ref: [Rewrite-Retrieve-Read, arXiv:2305.14283](https://arxiv.org/abs/2305.14283)
   - Ref: [RankGPT, arXiv:2304.09542](https://arxiv.org/abs/2304.09542)
-- **Access-Controlled + Provenance + Quarantine + Freshness** — Enforce ACLs at retrieval time, track sources, isolate untrusted content, and expire stale data.
+- **Structured RAG (Text-to-SQL / Self-Querying) + Multimodal Vision RAG (`ColPali`) + Cache-Augmented Generation (CAG)** — Route numeric queries to SQL, index visual charts/PDFs natively via vision embeddings, and pin bounded static corpora (< 200k tokens) in long-context prefix caches.
+  - Ref: [ColPali, arXiv:2407.01449](https://arxiv.org/abs/2407.01449)
+  - Ref: [Don't Do RAG (CAG), arXiv:2412.15605](https://arxiv.org/abs/2412.15605)
+- **Access-Controlled (Pre-Filtered ACL) + Provenance + Quarantine + Freshness** — Enforce ACLs inside the index at retrieval time, track sources, isolate untrusted content, and expire stale data.
 - **Context Engineering + Isolation + Compaction + Working Memory** — Curate what enters the window and summarize or offload the rest.
   - Ref: [MemGPT, arXiv:2310.08560](https://arxiv.org/abs/2310.08560)
   - Ref: [Generative Agents, arXiv:2304.03442](https://arxiv.org/abs/2304.03442)
